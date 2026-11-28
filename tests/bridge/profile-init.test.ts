@@ -52,4 +52,16 @@ describe("plistXml", () => {
     expect(x).toContain("<string>/opt/homebrew/bin:/usr/bin</string>");
     expect(x).toContain("<key>KeepAlive</key><true/>");
   });
+
+  it("passes APPLYMATE_* settings through to the agent", () => {
+    const x = plistXml({
+      node: "n",
+      bridgeDir: "b",
+      home: "h",
+      path: "p",
+      env: { APPLYMATE_ENGINE: "codex", APPLYMATE_MODEL: "a&b" },
+    });
+    expect(x).toContain("<key>APPLYMATE_ENGINE</key><string>codex</string>");
+    expect(x).toContain("<key>APPLYMATE_MODEL</key><string>a&amp;b</string>");
+  });
 });

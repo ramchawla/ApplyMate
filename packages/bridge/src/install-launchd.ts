@@ -15,6 +15,7 @@ export function plistXml(o: {
   bridgeDir: string;
   home: string;
   path: string;
+  env?: Record<string, string>;
 }): string {
   const str = (v: string) => `<string>${xml(v)}</string>`;
   const log = `${o.home}/.applymate/bridge.log`;
@@ -24,7 +25,7 @@ export function plistXml(o: {
 <key>Label</key>${str(LABEL)}
 <key>ProgramArguments</key><array>${[o.node, "--import", "tsx", "src/start.ts"].map(str).join("")}</array>
 <key>WorkingDirectory</key>${str(o.bridgeDir)}
-<key>EnvironmentVariables</key><dict><key>PATH</key>${str(o.path)}<key>HOME</key>${str(o.home)}</dict>
+<key>EnvironmentVariables</key><dict><key>PATH</key>${str(o.path)}<key>HOME</key>${str(o.home)}${Object.entries(o.env ?? {}).map(([k, v]) => `<key>${xml(k)}</key>${str(v)}`).join("")}</dict>
 <key>RunAtLoad</key><true/>
 <key>KeepAlive</key><true/>
 <key>StandardOutPath</key>${str(log)}
@@ -46,6 +47,12 @@ if (process.argv[1]?.endsWith("install-launchd.ts")) {
       bridgeDir,
       home,
       path: process.env.PATH ?? "/usr/bin:/bin",
+      // APPLYMATE_ENGINE/MODEL/EFFORT/… from the installing shell reach the agent.
+      env: Object.fromEntries(
+        Object.entries(process.env).filter(
+          (e): e is [string, string] => e[0].startsWith("APPLYMATE_") && e[1] !== undefined,
+        ),
+      ),
     }),
   );
   const domain = `gui/${userInfo().uid}`;

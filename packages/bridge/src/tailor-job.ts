@@ -7,7 +7,8 @@ import { compileLatexWithPages } from "../../../lib/local/compile-latex";
 import { uniqueRunDir, writeRun } from "../../../lib/local/runs";
 import { tailorResume, type TailorDeps } from "../../skill/src/tailor/run";
 import { parseResume, partLabels } from "../../skill/src/tailor/resume-doc";
-import { runClaude, type ClaudeRunner } from "../../skill/src/tailor/claude-cli";
+import type { ClaudeRunner } from "../../skill/src/tailor/claude-cli";
+import { runModel } from "../../skill/src/tailor/engine";
 import { profileName } from "../../skill/src/tailor/letter";
 import { answerQuestions, type AnswerRequest } from "../../skill/src/tailor/answer";
 import {
@@ -55,7 +56,7 @@ export function makeTailorJob(opts: {
     };
 
     const out = await tailorResume(req, files, {
-      runClaude: opts.runner ?? runClaude,
+      runClaude: opts.runner ?? runModel,
       compile: opts.compile ?? ((latex) => compileLatexWithPages(latex)),
       claudeCwd: opts.dir,
     });
@@ -145,6 +146,6 @@ export function makeAnswerJob(opts: { dir: string; runner?: ClaudeRunner }) {
     answerQuestions(
       req,
       { corpusYaml: await optional("experience.yaml"), profileYaml: await optional("profile.yaml") },
-      { runClaude: opts.runner ?? runClaude, claudeCwd: opts.dir },
+      { runClaude: opts.runner ?? runModel, claudeCwd: opts.dir },
     );
 }

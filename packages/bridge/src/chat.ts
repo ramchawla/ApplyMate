@@ -9,7 +9,8 @@ import { compileLatexWithPages } from "../../../lib/local/compile-latex";
 import { insertResumeVersion, listVersions, type Db } from "../../../lib/local/db";
 import { readRun, scanRuns, writeChat, writeState } from "../../../lib/local/runs";
 import { nameIds } from "../../../lib/shared/run-view";
-import { streamClaude, type StreamRunner } from "../../skill/src/tailor/claude-cli";
+import type { StreamRunner } from "../../skill/src/tailor/claude-cli";
+import { streamModel } from "../../skill/src/tailor/engine";
 import { CHAT_SYSTEM, buildChatPrompt, splitReply } from "../../skill/src/tailor/chat";
 import { validateProposals } from "../../skill/src/tailor/proposals";
 import { parseResume, partTexts, renderResume } from "../../skill/src/tailor/resume-doc";
@@ -34,7 +35,7 @@ export function makeChat(opts: {
   stream?: StreamRunner;
   compile?: (tex: string) => Promise<Compiled>;
 }) {
-  const stream = opts.stream ?? streamClaude;
+  const stream = opts.stream ?? streamModel;
   const compile = opts.compile ?? ((tex: string) => compileLatexWithPages(tex));
   let index = scanRuns(opts.appsDir);
   const busy = new Set<string>();

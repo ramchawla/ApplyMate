@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseDocument } from "yaml";
-import { runClaude, type ClaudeRunner } from "../../skill/src/tailor/claude-cli";
+import type { ClaudeRunner } from "../../skill/src/tailor/claude-cli";
+import { runModel } from "../../skill/src/tailor/engine";
 import { normalizeProfile } from "../../extension/src/lib/profile-shape";
 import type { Profile } from "../../extension/src/types";
 
@@ -80,8 +81,10 @@ if (process.argv[1]?.endsWith("profile-sync.ts")) {
     console.error(`${profilePath} not found — run \`pnpm profile:init\` first.`);
     process.exit(1);
   }
-  console.log("Asking Claude (subscription, claude -p) to extract work/education/skills…");
-  extractProfileLists(runClaude, read("resume-master.tex"), read("experience.yaml"), dir).then(
+  console.log(
+    `Asking ${process.env.APPLYMATE_ENGINE === "codex" ? "Codex" : "Claude"} (your subscription) to extract work/education/skills…`,
+  );
+  extractProfileLists(runModel, read("resume-master.tex"), read("experience.yaml"), dir).then(
     (lists) => {
       const merged = mergeProfileLists(profileYaml, lists);
       if (merged === profileYaml) {

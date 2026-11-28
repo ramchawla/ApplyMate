@@ -126,7 +126,7 @@ After changing extension code: rebuild, then ↻ reload at `chrome://extensions`
 | `packages/extension/src/content/dom.ts` | Shadow-DOM-aware queries, native setters, press/type sequences |
 | `packages/extension/src/lib/field-mapping.ts` | Profile → field values, answer rules |
 | `packages/extension/src/background.ts` | Proxies bridge calls (pairing, tailor, poll, PDFs incl. `FETCH_RUN_PDF`, applied), opens the side panel |
-| `packages/skill/src/tailor/` | `resume-doc` (ID-addressed parts), `prompt`, `claude-cli`, `checks`, `run` (orchestrator), `letter`, `answer` (answers-only), `chat` (prompt + reply split), `proposals` (validation), `fit` (page-fit budget) |
+| `packages/skill/src/tailor/` | `resume-doc` (ID-addressed parts), `prompt`, `claude-cli`, `codex-cli` + `engine` (`APPLYMATE_ENGINE` switch), `checks`, `run` (orchestrator), `letter`, `answer` (answers-only), `chat` (prompt + reply split), `proposals` (validation), `fit` (page-fit budget) |
 | `packages/bridge/src/server.ts` | Routes: `/pair`, `/tailor`, `/tailor/:id[/resume|cover-letter.pdf]`, `/answer`, `/answer/:id`, `/profile`, `/applications/applied`, `/chat/:runId` (GET; POST streams NDJSON, 409 busy), `/chat/:runId/apply` (`{messageIndex, proposalIndex, undo?}`), `/chat/:runId/resume.pdf`, `/chat/:runId/cover-letter.pdf` |
 | `packages/bridge/src/chat.ts` | Per-run chat: streamed turn, apply/undo + recompile, version rows; run folder is the only state |
 | `packages/bridge/src/profile-sync.ts` | `pnpm profile:sync` (fills only empty profile lists) |
@@ -149,6 +149,13 @@ After changing extension code: rebuild, then ↻ reload at `chrome://extensions`
   isolation flags + `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` so the user's global
   CLAUDE.md/hooks don't leak into resumes or cover letters.
 - `APPLYMATE_MODEL` (default `sonnet`), `APPLYMATE_EFFORT` (default `low`, ~50s).
+- `APPLYMATE_ENGINE=codex` swaps in `codex exec` on the user's ChatGPT login
+  (`skill/src/tailor/codex-cli.ts`, routed by `engine.ts`). The same rules apply:
+  no API key (it strips `OPENAI_API_KEY` / `CODEX_API_KEY`), and it keeps the
+  isolation (empty temp cwd, `--ignore-user-config`, `project_doc_max_bytes=0`,
+  read-only sandbox, `--ephemeral`). Built from the docs; it has not been run
+  against a real Codex binary yet. `bridge:install` copies `APPLYMATE_*` into the
+  launchd plist.
 - Bridge binds 127.0.0.1 only; everything but `/health` and `/pair` needs the
   token; CORS reflects only `chrome-extension://`; pairing is POST (Chrome
   guarantees `Origin` only on non-GET).

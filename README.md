@@ -31,6 +31,24 @@ is involved.
    Code bills that key instead of your plan. (ApplyMate never uses `--bare`, the
    one Claude Code flag that would force API-key mode.)
 
+### Using Codex (ChatGPT plan) instead
+
+ApplyMate can run the Codex CLI on a ChatGPT Plus or Pro login instead of
+Claude Code. Same idea: no API key, usage counts against your ChatGPT plan.
+
+```bash
+npm install -g @openai/codex   # or brew install codex
+codex login                    # sign in with your ChatGPT account
+export APPLYMATE_ENGINE=codex  # then run pnpm bridge:install (or pnpm bridge) from this shell
+```
+
+ApplyMate removes `OPENAI_API_KEY` and `CODEX_API_KEY` from the environment it
+gives Codex, so it always uses your ChatGPT login. It runs Codex in an empty
+temporary folder, with a read-only sandbox, without your `config.toml` or any
+`AGENTS.md`, and saves no sessions. Codex picks its own model unless you set
+`APPLYMATE_MODEL`. In chat, Codex replies appear whole instead of word by word.
+The prompts were tuned on Claude Sonnet, so check the first few tailorings.
+
 ## What you get
 
 - **⚡ One-click fill** on Greenhouse, Lever, Ashby, Workday, LinkedIn Easy Apply,
@@ -226,10 +244,12 @@ after changing them for the launchd agent).
 
 | Variable | Default | |
 |---|---|---|
-| `APPLYMATE_MODEL` | `sonnet` | Claude model for tailoring, answers and chat |
+| `APPLYMATE_ENGINE` | `claude` | `codex` to use the Codex CLI instead of Claude Code |
+| `APPLYMATE_MODEL` | `sonnet` (Codex: its default) | Model for tailoring, answers and chat |
 | `APPLYMATE_EFFORT` | `low` | Reasoning effort (`low` takes ~50 s per tailoring) |
 | `APPLYMATE_DIR` | `~/.applymate` | Where your files and output live |
 | `APPLYMATE_CLAUDE_BIN` | `claude` | Path to the Claude Code CLI |
+| `APPLYMATE_CODEX_BIN` | `codex` | Path to the Codex CLI |
 
 Each tailored application uses one Claude call (plus a short one per wizard
 step and one per chat message), counted against your subscription's usage
@@ -251,6 +271,7 @@ launchctl kickstart -k gui/$(id -u)/com.applymate.bridge   # restart the bridge 
 | Card says the bridge is offline | `curl -s http://127.0.0.1:4179/health`. Not running: `pnpm bridge:install` again; then check `~/.applymate/bridge.log`. |
 | `claude` or `tectonic` not found in the log | Re-run `pnpm bridge:install` from a shell where both are on `PATH`. |
 | Claude asks for an API key / bills an API key | Unset `ANTHROPIC_API_KEY`, log in with `claude` (`/login`), re-install the bridge. |
+| Codex errors or says you're not logged in | `codex login status`; then `codex login`. Check that `APPLYMATE_ENGINE=codex` was set in the shell that ran `pnpm bridge:install`. |
 | "Master resume not found" | Put your resume at `~/.applymate/resume-master.tex` (or set `APPLYMATE_DIR`). |
 | Edits keep getting reverted or refused | The resume must stay one page. Ask for a shorter version, or trim your master. |
 | Extension can't pair after a reinstall | `pnpm bridge:unpair`, then reload the extension. |
