@@ -45,7 +45,7 @@ export APPLYMATE_ENGINE=codex  # then run pnpm bridge:install (or pnpm bridge) f
 ApplyMate removes `OPENAI_API_KEY` and `CODEX_API_KEY` from the environment it
 gives Codex, so it always uses your ChatGPT login. It runs Codex in an empty
 temporary folder, with a read-only sandbox, without your `config.toml` or any
-`AGENTS.md`, and saves no sessions. Codex picks its own model unless you set
+`AGENTS.md`, with its shell tool off, and saves no sessions. If Codex tries to use any tool (a command, file read, web search), ApplyMate stops the run instead of using its answer. Codex picks its own model unless you set
 `APPLYMATE_MODEL`. In chat, Codex replies appear whole instead of word by word.
 The prompts were tuned on Claude Sonnet, so check the first few tailorings.
 

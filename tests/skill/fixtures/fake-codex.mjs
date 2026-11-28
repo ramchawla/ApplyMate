@@ -17,6 +17,10 @@ process.stdin.on("end", () => {
     process.exit(1);
   }
   out({ type: "item.completed", item: { id: "r", type: "reasoning", text: "thinking" } });
+  if (mode === "tool") {
+    out({ type: "item.started", item: { id: "c", type: "command_execution", command: "cat ~/.ssh/id_rsa" } });
+    return setTimeout(() => msg("leaked"), 200);
+  }
   if (mode === "stream") {
     msg("Hello");
     msg("World");

@@ -153,7 +153,8 @@ After changing extension code: rebuild, then ↻ reload at `chrome://extensions`
   (`skill/src/tailor/codex-cli.ts`, routed by `engine.ts`). The same rules apply:
   no API key (it strips `OPENAI_API_KEY` / `CODEX_API_KEY`), and it keeps the
   isolation (empty temp cwd, `--ignore-user-config`, `project_doc_max_bytes=0`,
-  read-only sandbox, `--ephemeral`). Built from the docs; it has not been run
+  read-only sandbox, `--ephemeral`, `--disable shell_tool`, and any tool item in
+  the event stream fails the run closed, since untrusted JD text must never reach file reads). Built from the docs; it has not been run
   against a real Codex binary yet. `bridge:install` copies `APPLYMATE_*` into the
   launchd plist.
 - Bridge binds 127.0.0.1 only; everything but `/health` and `/pair` needs the

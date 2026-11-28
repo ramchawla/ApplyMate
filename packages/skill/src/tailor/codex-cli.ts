@@ -19,13 +19,18 @@ interface CodexOptions {
 // OPENAI_API_KEY / CODEX_API_KEY are stripped from the child env. Isolation
 // mirrors runClaude: an empty temp cwd (no AGENTS.md to find), no project docs,
 // no user config.toml (so no MCP servers), read-only sandbox, no approvals,
-// nothing persisted. Resolves the completed agent messages in order.
+// nothing persisted. Unlike Claude's `--tools ""`, Codex has no documented
+// "no tools" switch and read-only still allows reads, so the shell tool is
+// disabled AND any tool item (command, file change, MCP, web search) fails the
+// run closed: a job description could otherwise get a local file read and
+// echoed into a cover letter. Resolves the completed agent messages in order.
 function execCodex(opts: CodexOptions): Promise<string[]> {
   return new Promise((resolve, reject) => {
     const cwd = mkdtempSync(join(tmpdir(), "applymate-codex-"));
     const args = [
       "exec", "--json", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config",
       "--sandbox", "read-only",
+      "--disable", "shell_tool",
       "-c", 'approval_policy="never"',
       "-c", "project_doc_max_bytes=0",
       "-c", `model_reasoning_effort=${JSON.stringify(opts.effort ?? process.env.APPLYMATE_EFFORT ?? "low")}`,
@@ -92,6 +97,12 @@ function execCodex(opts: CodexOptions): Promise<string[]> {
       try {
         ev = JSON.parse(line);
       } catch {
+        return;
+      }
+      const kind = ev.item?.type;
+      if (ev.type?.startsWith("item.") && kind && kind !== "agent_message" && kind !== "reasoning") {
+        child.kill("SIGTERM");
+        finish(() => reject(new Error(`codex tried to use a tool (${kind}); refused`)));
         return;
       }
       if (ev.type === "item.completed" && ev.item?.type === "agent_message" && ev.item.text) {

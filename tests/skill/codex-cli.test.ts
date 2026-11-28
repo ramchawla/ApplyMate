@@ -31,6 +31,7 @@ describe("runCodex", () => {
     for (const f of ["--ephemeral", "--skip-git-repo-check", "--ignore-user-config"])
       expect(out.args).toContain(f);
     expect(out.args[out.args.indexOf("--sandbox") + 1]).toBe("read-only");
+    expect(out.args[out.args.indexOf("--disable") + 1]).toBe("shell_tool");
     expect(out.args).toContain('approval_policy="never"');
     expect(out.args).toContain("project_doc_max_bytes=0");
     expect(out.args).toContain('model_reasoning_effort="low"');
@@ -62,6 +63,13 @@ describe("runCodex", () => {
     process.env.FAKE_CODEX_MODE = "fail";
     await expect(runCodex({ bin: FAKE, system: "s", prompt: "p", schema: {} })).rejects.toThrow(
       /exit 1.*kaput/,
+    );
+  });
+
+  it("fails closed when Codex starts a tool (e.g. a shell command)", async () => {
+    process.env.FAKE_CODEX_MODE = "tool";
+    await expect(runCodex({ bin: FAKE, system: "s", prompt: "p", schema: {} })).rejects.toThrow(
+      /tool \(command_execution\); refused/,
     );
   });
 
